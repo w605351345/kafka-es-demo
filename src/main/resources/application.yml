@@ -23,6 +23,19 @@ spring:
     listener:
       ack-mode: manual
       concurrency: 3
+  # Redis 配置（去重服务）
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 4
 
 server:
   port: 8080
@@ -37,3 +50,18 @@ kafka:
   topic:
     demo: demo-topic
     bulk: demo-bulk-topic
+
+# 数据管道配置
+pipeline:
+  batch-size: 5000          # 每批写入 ES 的条数
+  flush-interval-ms: 1000  # 最大等待时间（毫秒）
+
+# 去重配置
+deduplication:
+  redis:
+    enabled: true           # 启用 Redis 精确去重
+    expire-seconds: 86400   # 去重 key 过期时间（24小时）
+  bloom:
+    enabled: true           # 启用布隆过滤器
+    expected-insertions: 10000000  # 预期数据规模
+    fpp: 0.001              # 误判率（0.1%）

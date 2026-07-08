@@ -71,18 +71,46 @@ public class DemoController {
 
     /**
      * GET /api/stats
-     * 获取统计信息
+     * 获取统计信息（含去重统计）
      */
     @GetMapping("/stats")
     public Map<String, Object> stats() {
         PipelineStats s = pipeline.getStats();
+        Map<String, Object> result = new HashMap<>();
+        result.put("totalConsumed", s.totalConsumed());
+        result.put("totalWritten", s.totalWritten());
+        result.put("totalFailed", s.totalFailed());
+        result.put("bufferSize", s.bufferSize());
+        result.put("bloomEstimatedCount", s.bloomEstimatedCount());
+        result.put("deduplication", Map.of(
+                "totalDuplicate", s.totalDuplicate(),
+                "bloomFiltered", s.totalBloomFiltered(),
+                "redisFiltered", s.totalRedisFiltered(),
+                "summary", s.getDeduplicationSummary()
+        ));
+        result.put("successRate", s.totalWritten() + s.totalFailed() > 0
+                ? String.format("%.2f%%", s.totalWritten() * 100.0 / (s.totalWritten() + s.totalFailed()))
+                : "N/A"
+        );
+        return result;
+    }
+
+    /**
+     * GET /api/dedup/stats
+     * 专门查看去重统计
+     */
+    @GetMapping("/dedup/stats")
+    public Map<String, Object> dedupStats() {
+        PipelineStats s = pipeline.getStats();
         return Map.of(
-                "totalConsumed", s.totalConsumed(),
-                "totalWritten", s.totalWritten(),
-                "totalFailed", s.totalFailed(),
-                "bufferSize", s.bufferSize(),
-                "successRate", s.totalConsumed() > 0
-                        ? String.format("%.2f%%", s.totalWritten() * 100.0 / s.totalConsumed())
+                "totalDuplicate", s.totalDuplicate(),
+                "bloomFiltered", s.totalBloomFiltered(),
+                "redisFiltered", s.totalRedisFiltered(),
+                "bloomEstimatedCount", s.bloomEstimatedCount(),
+                "summary", s.getDeduplicationSummary(),
+                "efficiency", s.totalDuplicate() > 0
+                        ? String.format("%.1f%% 重复率被布隆过滤器拦截",
+                                s.totalBloomFiltered() * 100.0 / s.totalDuplicate())
                         : "N/A"
         );
     }
