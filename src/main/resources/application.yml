@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: kafka-es-demo
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      acks: all
+      retries: 3
+      batch-size: 16384
+      buffer-memory: 33554432
+      properties:
+        linger.ms: 5
+        max.in.flight.requests.per.connection: 5
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: kafka-es-demo-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 500
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: manual
+      concurrency: 3
+
+server:
+  port: 8080
+
+elasticsearch:
+  host: localhost
+  port: 9200
+  scheme: http
+  index-name: demo-index
+
+kafka:
+  topic:
+    demo: demo-topic
+    bulk: demo-bulk-topic

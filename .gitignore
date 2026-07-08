@@ -1,0 +1,20 @@
+# Maven
+target/
+*.jar
+*.class
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+*.local

@@ -1,0 +1,31 @@
+# Kafka 连接
+kafka:
+  bootstrap-servers: localhost:9092
+  topic:
+    demo: demo-topic
+
+# Elasticsearch 连接
+elasticsearch:
+  host: localhost
+  port: 9200
+  scheme: http
+  index-name: demo-index
+
+# 数据管道配置
+pipeline:
+  batch-size: 5000          # 每批写入 ES 的条数
+  flush-interval-ms: 1000   # 最大等待时间（毫秒）
+  retry-times: 3            # 失败重试次数
+
+# Kafka 生产者参数（高吞吐调优）
+kafka-producer:
+  acks: all
+  batch-size: 16384
+  linger-ms: 5
+  buffer-memory: 33554432
+
+# Kafka 消费者参数
+kafka-consumer:
+  group-id: kafka-es-demo-group
+  max-poll-records: 500
+  concurrency: 3
